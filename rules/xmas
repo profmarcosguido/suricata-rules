@@ -1,0 +1,15 @@
+alert tcp any any -> $HOME_NET any (
+    msg:"LOCAL XMAS Scan";
+    flags:FPU;
+    threshold:type both, track by_src, count 15, seconds 10;
+    sid:9000005;
+    rev:1;
+)
+
+alert tcp any any -> $HOME_NET any (
+    msg:"LOCAL NULL Scan";
+    flags:0;
+    threshold:type both, track by_src, count 15, seconds 10;
+    sid:9000004;
+    rev:1;
+)

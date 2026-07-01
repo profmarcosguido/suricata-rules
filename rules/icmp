@@ -1,0 +1,13 @@
+alert icmp any any -> $HOME_NET any (
+    msg:"LOCAL ICMP Flood";
+    threshold:type both, track by_dst, count 1000, seconds 5;
+    sid:9000102;
+    rev:1;
+)
+
+alert icmp any any -> $HOME_NET any (
+    msg:"LOCAL ICMP Sweep";
+    threshold:type both, track by_src, count 20, seconds 10;
+    sid:9000011;
+    rev:1;
+)

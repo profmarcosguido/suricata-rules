@@ -1,0 +1,6 @@
+alert tcp any any -> $HOME_NET 445 (
+    msg:"LOCAL SMB Brute Force";
+    threshold:type both, track by_src, count 20, seconds 60;
+    sid:9000202;
+    rev:1;
+)

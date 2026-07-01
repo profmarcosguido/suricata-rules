@@ -1,0 +1,24 @@
+alert http any any -> $HOME_NET any (
+    msg:"LOCAL Suspicious User-Agent";
+    content:"sqlmap";
+    nocase;
+    sid:9000500;
+    rev:1;
+)
+
+alert http any any -> $HOME_NET any (
+    msg:"LOCAL Nmap Scripting Engine";
+    content:"Nmap";
+    nocase;
+    sid:9000501;
+    rev:1;
+)
+
+alert http any any -> $HOME_NET any (
+    msg:"LOCAL Nikto Scanner";
+    content:"Nikto";
+    nocase;
+    sid:9000502;
+    rev:1;
+)
+

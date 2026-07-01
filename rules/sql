@@ -1,0 +1,6 @@
+alert http any any -> $HOME_NET any (
+    msg:"LOCAL SQL Injection";
+    pcre:"/union.+select/i";
+    sid:9000600;
+    rev:1;
+)

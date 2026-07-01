@@ -1,43 +1,22 @@
-suricata-custom/
-├── README.md
-├── CHANGELOG.md
-├── LICENSE
-├── sid-msg.map
-├── classification.config
-├── threshold.config
-│
-├── rules/
-│   ├── local-portscan.rules
-│   ├── local-ddos.rules
-│   ├── local-bruteforce.rules
-│   ├── local-malware.rules
-│   ├── local-ipv6.rules
-│   ├── local-web.rules
-│   ├── local-dns.rules
-│   ├── local-smtp.rules
-│   ├── local-smb.rules
-│   ├── local-rdp.rules
-│   ├── local-recon.rules
-│   ├── local-exploit.rules
-│   ├── local-botnet.rules
-│   └── local-misc.rules
-│
-├── docs/
-│   ├── sid-list.md
-│   ├── tuning.md
-│   ├── deployment-opnsense.md
-│   └── wazuh.md
-│
-├── tests/
-│   ├── pcap/
-│   ├── tcpreplay/
-│   └── validation.md
-│
-└── scripts/
-    ├── install.sh
-    ├── update.sh
-    ├── validate.sh
-    └── backup.sh
+# Suricata Custom Rules
+
+Conjunto de regras personalizadas para utilização com:
+
+- OPNsense
+- Suricata 7
+- Wazuh
+
+Objetivos:
+
+- Detectar Port Scan
+- Detectar DDoS
+- Detectar Malware
+- Detectar Botnet
+- Detectar Recon
+- Detectar Ataques IPv6
+- Detectar Ataques Web
+
+As regras seguem SID próprios iniciando em 9000000.
 	
 	
 9000000-9000099    Recon

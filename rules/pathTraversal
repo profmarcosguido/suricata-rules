@@ -1,0 +1,6 @@
+alert http any any -> $HOME_NET any (
+    msg:"LOCAL Directory Traversal";
+    content:"../";
+    sid:9000602;
+    rev:1;
+)

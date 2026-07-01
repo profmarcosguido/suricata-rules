@@ -1,0 +1,6 @@
+alert tcp any any -> $HOME_NET 21 (
+    msg:"LOCAL FTP Brute Force";
+    threshold:type both, track by_src, count 10, seconds 60;
+    sid:9000203;
+    rev:1;
+)

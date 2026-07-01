@@ -1,0 +1,6 @@
+alert http any any -> $HOME_NET any (
+    msg:"LOCAL Cross Site Scripting";
+    pcre:"/<script/i";
+    sid:9000601;
+    rev:1;
+)

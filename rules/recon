@@ -1,0 +1,947 @@
+# =============================================================================
+# Arquivo......: local-recon.rules
+#
+# Projeto......: Suricata Custom Rules
+#
+# Categoria....: Reconnaissance
+#
+# Objetivo.....:
+#
+# Detectar atividades de reconhecimento anteriores à exploração.
+#
+# Compatível...:
+#
+# Suricata 7.x
+# OPNsense
+# Wazuh
+#
+# SID..........:
+#
+# 9000000-9000099
+#
+# MITRE........:
+#
+# T1595
+# T1046
+# T1018
+#
+# =============================================================================
+
+alert tcp any any -> $HOME_NET any (
+
+msg:"LOCAL RECON - Source marked for reconnaissance activity";
+
+flow:stateless;
+
+flags:S;
+
+threshold:type both,track by_src,count 10,seconds 10;
+
+xbits:set,recon_src,track ip_src,expire 600;
+
+classtype:attempted-recon;
+
+priority:3;
+
+metadata:
+created_at 2026_07_01,
+updated_at 2026_07_01,
+category Recon,
+severity Low,
+confidence Medium,
+deployment Perimeter,
+mitre T1595,
+owner DigitalInformatica;
+
+reference:url,https://security.seudominio.com/rules/9000000;
+
+sid:9000000;
+
+rev:1;
+
+)
+
+#
+# =============================================================================
+#
+# Arquivo......: local-recon.rules
+#
+# Categoria....: Reconnaissance
+#
+# Objetivo.....:
+#
+# Detectar atividades de reconhecimento da infraestrutura.
+#
+# Compatível...:
+#
+#   Suricata 7.x
+#   OPNsense
+#   Wazuh
+#
+# SID..........:
+#
+#   9000000 - 9000099
+#
+# MITRE........:
+#
+#   T1595 - Active Scanning
+#   T1046 - Network Service Discovery
+#
+# =============================================================================
+#
+
+###############################################################################
+# RECON - HTTP USER AGENT
+###############################################################################
+
+alert http any any -> $HOME_NET any (
+
+msg:"LOCAL RECON - Nmap Scripting Engine HTTP User-Agent Detected";
+
+flow:established,to_server;
+
+http.user_agent;
+
+content:"Nmap Scripting Engine";
+
+nocase;
+
+classtype:attempted-recon;
+
+priority:2;
+
+metadata:
+    created_at 2026_07_01,
+    updated_at 2026_07_01,
+    attack_target Home_Network,
+    deployment Perimeter,
+    category Recon,
+    severity Medium,
+    confidence High,
+    mitre T1595,
+    mitre T1046,
+    product Suricata,
+    owner DigitalInformatica;
+
+reference:url,https://nmap.org/book/nse.html;
+
+sid:9000001;
+
+rev:1;
+
+)
+
+###############################################################################
+# RECON - MASSCAN HTTP USER AGENT
+###############################################################################
+
+alert http any any -> $HOME_NET any (
+
+msg:"LOCAL RECON - Masscan HTTP User-Agent Detected";
+
+flow:established,to_server;
+
+http.user_agent;
+
+content:"masscan";
+
+nocase;
+
+classtype:attempted-recon;
+
+priority:2;
+
+metadata:
+    created_at 2026_07_01,
+    updated_at 2026_07_01,
+    attack_target Home_Network,
+    deployment Perimeter,
+    category Recon,
+    severity Medium,
+    confidence High,
+    mitre T1595,
+    mitre T1046,
+    product Suricata,
+    owner DigitalInformatica;
+
+reference:url,https://github.com/robertdavidgraham/masscan;
+
+sid:9000002;
+
+rev:1;
+
+)
+
+###############################################################################
+# RECON - HTTP OPTIONS Enumeration
+###############################################################################
+
+alert http any any -> $HOME_NET any (
+
+msg:"LOCAL RECON - HTTP OPTIONS Method Detected";
+
+flow:established,to_server;
+
+http.method;
+
+content:"OPTIONS";
+
+nocase;
+
+classtype:attempted-recon;
+
+priority:3;
+
+metadata:
+    created_at 2026_07_01,
+    updated_at 2026_07_01,
+    attack_target Home_Network,
+    deployment Perimeter,
+    category Recon,
+    severity Low,
+    confidence Medium,
+    mitre T1595,
+    mitre T1046,
+    product Suricata,
+    owner DigitalInformatica;
+
+reference:url,https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/OPTIONS;
+
+sid:9000003;
+
+rev:1;
+
+)
+
+###############################################################################
+# RECON - HTTP TRACE Method
+###############################################################################
+
+alert http any any -> $HOME_NET any (
+
+msg:"LOCAL RECON - HTTP TRACE Method Detected";
+
+flow:established,to_server;
+
+http.method;
+
+content:"TRACE";
+
+nocase;
+
+classtype:attempted-recon;
+
+priority:2;
+
+metadata:
+    created_at 2026_07_01,
+    updated_at 2026_07_01,
+    attack_target Home_Network,
+    deployment Perimeter,
+    category Recon,
+    severity Medium,
+    confidence High,
+    mitre T1595,
+    mitre T1046,
+    product Suricata,
+    owner DigitalInformatica;
+
+reference:url,https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/TRACE;
+
+sid:9000004;
+
+rev:1;
+
+)
+
+###############################################################################
+# RECON - DNS Version Enumeration
+###############################################################################
+
+alert dns any any -> $HOME_NET 53 (
+
+msg:"LOCAL RECON - DNS Version.bind Enumeration Attempt";
+
+flow:to_server;
+
+dns.query;
+
+content:"version.bind";
+
+nocase;
+
+classtype:attempted-recon;
+
+priority:2;
+
+metadata:
+    created_at 2026_07_01,
+    updated_at 2026_07_01,
+    attack_target DNS_Server,
+    deployment Perimeter,
+    category Recon,
+    severity Medium,
+    confidence High,
+    mitre T1595,
+    mitre T1046,
+    product Suricata,
+    owner DigitalInformatica;
+
+reference:url,https://kb.isc.org/docs/aa-00359;
+
+sid:9000005;
+
+rev:1;
+
+)
+
+alert dns any any -> $HOME_NET 53 (
+
+msg:"LOCAL RECON - DNS Hostname.bind Enumeration Attempt";
+
+flow:to_server;
+
+dns.query;
+
+content:"hostname.bind";
+
+nocase;
+
+classtype:attempted-recon;
+
+priority:2;
+
+metadata:
+    created_at 2026_07_01,
+    updated_at 2026_07_01,
+    attack_target DNS_Server,
+    deployment Perimeter,
+    category Recon,
+    severity Medium,
+    confidence High,
+    mitre T1595,
+    mitre T1046,
+    product Suricata,
+    owner DigitalInformatica;
+
+reference:url,https://kb.isc.org/docs/aa-00359;
+
+sid:9000006;
+
+rev:1;
+
+)
+
+###############################################################################
+# RECON - DNS id.server Enumeration
+###############################################################################
+
+alert dns any any -> $HOME_NET 53 (
+
+msg:"LOCAL RECON - DNS id.server Enumeration Attempt";
+
+flow:to_server;
+
+dns.query;
+
+content:"id.server";
+
+nocase;
+
+classtype:attempted-recon;
+
+priority:2;
+
+metadata:
+    created_at 2026_07_01,
+    updated_at 2026_07_01,
+    attack_target DNS_Server,
+    deployment Perimeter,
+    category Recon,
+    severity Medium,
+    confidence High,
+    mitre T1595,
+    mitre T1046,
+    product Suricata,
+    owner DigitalInformatica;
+
+reference:url,https://kb.isc.org/docs/aa-00359;
+
+sid:9000007;
+
+rev:1;
+
+)
+
+###############################################################################
+# RECON - DNS Zone Transfer (AXFR)
+###############################################################################
+
+alert dns any any -> $HOME_NET 53 (
+
+msg:"LOCAL RECON - DNS Zone Transfer (AXFR) Attempt";
+
+flow:to_server;
+
+dns.query.type:AXFR;
+
+classtype:attempted-recon;
+
+priority:1;
+
+metadata:
+    created_at 2026_07_01,
+    updated_at 2026_07_01,
+    attack_target DNS_Server,
+    deployment Perimeter,
+    category Recon,
+    severity High,
+    confidence Very_High,
+    mitre T1595,
+    mitre T1046,
+    product Suricata,
+    owner DigitalInformatica;
+
+reference:url,https://datatracker.ietf.org/doc/html/rfc5936;
+
+sid:9000008;
+
+rev:1;
+
+)
+
+###############################################################################
+# RECON - DNS ANY Query
+###############################################################################
+
+alert dns any any -> $HOME_NET 53 (
+
+msg:"LOCAL RECON - DNS ANY Query Detected";
+
+flow:to_server;
+
+dns.query;
+
+content:" IN ANY ";
+
+nocase;
+fast_pattern;
+
+classtype:attempted-recon;
+
+priority:2;
+
+metadata:
+    created_at 2026_07_01,
+    updated_at 2026_07_01,
+    attack_target DNS_Server,
+    deployment Perimeter,
+    category Recon,
+    severity Medium,
+    confidence Medium,
+    mitre T1595,
+    mitre T1046,
+    product Suricata,
+    owner DigitalInformatica;
+
+reference:url,https://datatracker.ietf.org/doc/html/rfc8482;
+
+sid:9000009;
+
+rev:1;
+
+)
+
+###############################################################################
+# RECON - SMTP VRFY Command
+###############################################################################
+
+alert smtp any any -> $HOME_NET 25 (
+
+msg:"LOCAL RECON - SMTP VRFY Command Detected";
+
+flow:to_server,established;
+
+content:"VRFY ";
+nocase;
+startswith;
+
+classtype:attempted-recon;
+
+priority:2;
+
+metadata:
+    created_at 2026_07_01,
+    updated_at 2026_07_01,
+    attack_target Mail_Server,
+    deployment Perimeter,
+    category Recon,
+    severity Medium,
+    confidence High,
+    mitre T1595,
+    mitre T1087,
+    product Suricata,
+    owner DigitalInformatica;
+
+reference:url,https://datatracker.ietf.org/doc/html/rfc5321;
+
+sid:9000010;
+
+rev:1;
+
+)
+
+###############################################################################
+# RECON - SMTP EXPN Enumeration
+###############################################################################
+
+alert tcp any any -> $HOME_NET 25 (
+
+msg:"LOCAL RECON - SMTP EXPN Command Detected";
+
+flow:to_server,established;
+
+content:"EXPN ";
+
+depth:5;
+
+nocase;
+
+classtype:attempted-recon;
+
+priority:2;
+
+metadata:
+    created_at 2026_07_01,
+    updated_at 2026_07_01,
+    attack_target Mail_Server,
+    deployment Perimeter,
+    category Recon,
+    severity Medium,
+    confidence High,
+    mitre T1595,
+    mitre T1087,
+    product Suricata,
+    owner DigitalInformatica;
+
+reference:url,https://datatracker.ietf.org/doc/html/rfc5321;
+
+sid:9000011;
+
+rev:1;
+
+)
+
+###############################################################################
+# RECON - SMTP HELP Command
+###############################################################################
+
+alert tcp any any -> $HOME_NET 25 (
+
+msg:"LOCAL RECON - SMTP HELP Command Detected";
+
+flow:to_server,established;
+
+content:"HELP ";
+
+depth:5;
+
+nocase;
+
+classtype:attempted-recon;
+
+priority:3;
+
+metadata:
+    created_at 2026_07_01,
+    updated_at 2026_07_01,
+    attack_target Mail_Server,
+    deployment Perimeter,
+    category Recon,
+    severity Low,
+    confidence High,
+    mitre T1595,
+    product Suricata,
+    owner DigitalInformatica;
+
+reference:url,https://datatracker.ietf.org/doc/html/rfc5321;
+
+sid:9000012;
+
+rev:1;
+
+)
+
+###############################################################################
+# RECON - FTP SYST Enumeration
+###############################################################################
+
+alert tcp any any -> $HOME_NET 21 (
+
+msg:"LOCAL RECON - FTP SYST Command Detected";
+
+flow:to_server,established;
+
+content:"SYST";
+
+depth:4;
+
+nocase;
+
+classtype:attempted-recon;
+
+priority:2;
+
+metadata:
+    created_at 2026_07_01,
+    updated_at 2026_07_01,
+    attack_target FTP_Server,
+    deployment Perimeter,
+    category Recon,
+    severity Medium,
+    confidence High,
+    mitre T1595,
+    mitre T1046,
+    product Suricata,
+    owner DigitalInformatica;
+
+reference:url,https://datatracker.ietf.org/doc/html/rfc959;
+
+sid:9000013;
+
+rev:1;
+
+)
+
+###############################################################################
+# RECON - FTP FEAT Enumeration
+###############################################################################
+
+alert tcp any any -> $HOME_NET 21 (
+
+msg:"LOCAL RECON - FTP FEAT Command Detected";
+
+flow:to_server,established;
+
+content:"FEAT";
+
+depth:4;
+
+nocase;
+
+classtype:attempted-recon;
+
+priority:2;
+
+metadata:
+    created_at 2026_07_01,
+    updated_at 2026_07_01,
+    attack_target FTP_Server,
+    deployment Perimeter,
+    category Recon,
+    severity Medium,
+    confidence High,
+    mitre T1595,
+    mitre T1046,
+    product Suricata,
+    owner DigitalInformatica;
+
+reference:url,https://datatracker.ietf.org/doc/html/rfc2389;
+
+sid:9000014;
+
+rev:1;
+
+)
+
+###############################################################################
+# RECON - FTP STAT Enumeration
+###############################################################################
+
+alert tcp any any -> $HOME_NET 21 (
+
+msg:"LOCAL RECON - FTP STAT Command Detected";
+
+flow:to_server,established;
+
+content:"STAT";
+
+depth:4;
+
+nocase;
+
+classtype:attempted-recon;
+
+priority:2;
+
+metadata:
+    created_at 2026_07_01,
+    updated_at 2026_07_01,
+    attack_target FTP_Server,
+    deployment Perimeter,
+    category Recon,
+    severity Medium,
+    confidence Medium,
+    mitre T1595,
+    mitre T1046,
+    product Suricata,
+    owner DigitalInformatica;
+
+reference:url,https://datatracker.ietf.org/doc/html/rfc959;
+
+sid:9000015;
+
+rev:1;
+
+)
+
+###############################################################################
+# RECON - FTP HELP Command
+###############################################################################
+
+alert tcp any any -> $HOME_NET 21 (
+
+msg:"LOCAL RECON - FTP HELP Command Detected";
+
+flow:to_server,established;
+
+pcre:"/^(HELP)(\r\n|\n)/smi";
+
+classtype:attempted-recon;
+
+priority:2;
+
+metadata:
+    created_at 2026_07_01,
+    updated_at 2026_07_01,
+    attack_target FTP_Server,
+    deployment Perimeter,
+    category Recon,
+    severity Medium,
+    confidence High,
+    mitre T1595,
+    mitre T1046,
+    product Suricata,
+    owner DigitalInformatica;
+
+reference:url,https://datatracker.ietf.org/doc/html/rfc959;
+
+sid:9000016;
+
+rev:1;
+
+)
+
+###############################################################################
+# RECON - FTP PWD Enumeration
+###############################################################################
+
+alert tcp any any -> $HOME_NET 21 (
+
+msg:"LOCAL RECON - FTP PWD Command Detected";
+
+flow:to_server,established;
+
+content:"PWD";
+
+depth:3;
+
+nocase;
+
+classtype:attempted-recon;
+
+priority:3;
+
+metadata:
+    created_at 2026_07_01,
+    updated_at 2026_07_01,
+    attack_target FTP_Server,
+    deployment Perimeter,
+    category Recon,
+    severity Low,
+    confidence Medium,
+    mitre T1595,
+    mitre T1046,
+    product Suricata,
+    owner DigitalInformatica;
+
+reference:url,https://datatracker.ietf.org/doc/html/rfc959;
+
+sid:9000016;
+
+rev:1;
+
+)
+
+###############################################################################
+# RECON - FTP LIST Enumeration
+###############################################################################
+
+alert tcp any any -> $HOME_NET 21 (
+
+msg:"LOCAL RECON - FTP LIST Command Detected";
+
+flow:to_server,established;
+
+content:"LIST";
+
+depth:4;
+
+nocase;
+
+classtype:attempted-recon;
+
+priority:3;
+
+metadata:
+    created_at 2026_07_01,
+    updated_at 2026_07_01,
+    attack_target FTP_Server,
+    deployment Perimeter,
+    category Recon,
+    severity Low,
+    confidence Medium,
+    mitre T1595,
+    mitre T1046,
+    product Suricata,
+    owner DigitalInformatica;
+
+reference:url,https://datatracker.ietf.org/doc/html/rfc959;
+
+sid:9000017;
+
+rev:1;
+
+)
+
+###############################################################################
+# RECON - SSH Invalid Client Identification
+###############################################################################
+
+alert tcp any any -> $HOME_NET 22 (
+
+msg:"LOCAL RECON - Invalid SSH Client Identification Detected";
+
+flow:to_server,established;
+
+content:"SSH-";
+
+depth:4;
+
+content:"SSH-2.0-";
+
+distance:0;
+
+within:8;
+
+classtype:attempted-recon;
+
+priority:2;
+
+metadata:
+    created_at 2026_07_01,
+    updated_at 2026_07_01,
+    attack_target SSH_Server,
+    deployment Perimeter,
+    category Recon,
+    severity Medium,
+    confidence Medium,
+    mitre T1595,
+    mitre T1046,
+    product Suricata,
+    owner DigitalInformatica;
+
+reference:url,https://datatracker.ietf.org/doc/html/rfc4253;
+
+sid:9000018;
+
+rev:1;
+
+)
+
+###############################################################################
+# RECON - HTTP WebDAV PROPFIND Method
+###############################################################################
+
+alert http any any -> $HOME_NET any (
+
+msg:"LOCAL RECON - HTTP WebDAV PROPFIND Method Detected";
+
+flow:established,to_server;
+
+http.method;
+
+content:"PROPFIND";
+
+nocase;
+
+classtype:attempted-recon;
+
+priority:2;
+
+metadata:
+    created_at 2026_07_01,
+    updated_at 2026_07_01,
+    attack_target Web_Server,
+    deployment Perimeter,
+    category Recon,
+    severity Medium,
+    confidence High,
+    mitre T1595,
+    mitre T1046,
+    product Suricata,
+    owner DigitalInformatica;
+
+reference:url,https://datatracker.ietf.org/doc/html/rfc4918;
+
+sid:9000019;
+
+rev:1;
+
+)
+
+###############################################################################
+# RECON - HTTP WebDAV PROPFIND Method
+###############################################################################
+
+alert http any any -> $HOME_NET any (
+
+msg:"LOCAL RECON - HTTP WebDAV PROPFIND Method Detected";
+
+flow:established,to_server;
+
+http.method;
+
+content:"PROPFIND";
+
+nocase;
+
+classtype:attempted-recon;
+
+priority:2;
+
+metadata:
+    created_at 2026_07_01,
+    updated_at 2026_07_01,
+    attack_target Web_Server,
+    deployment Perimeter,
+    category Recon,
+    severity Medium,
+    confidence High,
+    mitre T1595,
+    mitre T1046,
+    product Suricata,
+    owner DigitalInformatica;
+
+reference:url,https://datatracker.ietf.org/doc/html/rfc4918;
+
+sid:9000019;
+
+rev:1;
+
+)
+
+
+
+
+

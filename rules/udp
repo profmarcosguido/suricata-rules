@@ -1,0 +1,13 @@
+alert udp any any -> $HOME_NET any (
+    msg:"LOCAL UDP Flood";
+    threshold:type both, track by_dst, count 5000, seconds 5;
+    sid:9000101;
+    rev:1;
+)
+
+alert udp any any -> $HOME_NET any (
+    msg:"LOCAL UDP Scan";
+    threshold:type both, track by_src, count 40, seconds 15;
+    sid:9000010;
+    rev:1;
+)
