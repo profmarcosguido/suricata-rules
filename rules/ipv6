@@ -1,0 +1,33 @@
+alert ipv6 any any -> $HOME_NET any (
+    msg:"LOCAL IPv6 Fragment";
+    fragbits:M;
+    sid:9000400;
+    rev:1;
+)
+
+alert icmpv6 any any -> $HOME_NET any (
+    msg:"LOCAL IPv6 Router Advertisement";
+    icmpv6_type:134;
+    sid:9000401;
+    rev:1;
+)
+
+alert icmpv6 any any -> $HOME_NET any (
+    msg:"LOCAL IPv6 Neighbor Advertisement";
+    icmpv6_type:136;
+    sid:9000402;
+    rev:1;
+)
+
+alert icmpv6 any any -> $HOME_NET any (
+    msg:"LOCAL IPv6 Neighbor Solicitation";
+    icmpv6_type:135;
+    sid:9000403;
+    rev:1;
+)
+
+alert udp any 547 -> $HOME_NET any (
+    msg:"LOCAL Rogue DHCPv6";
+    sid:9000404;
+    rev:1;
+)
